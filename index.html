@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Brew Field Tally</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+:root{--green:#689740;--green-d:#4F7430;--lime:#CADB2B;--gold:#C99C3C;--gold-d:#8A6520;--cream:#F7F1E1;--band:#FBF8EF;--olive:#2F3A1F;--ink:#1E2414;--mute:#6B705C;--card:#FFFFFF;--line:#E6DFCB;--gtint:#EEF4E6;--ytint:#FBF3DF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacing:.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hdr{background:var(--olive);color:var(--cream);padding:22px 0 0;position:relative;overflow:hidden}
+.hdr::after{content:"";position:absolute;right:-80px;top:-120px;width:360px;height:360px;border-radius:50%;background:var(--green);opacity:.35}
+.hdr .wrap{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--lime);display:grid;place-items:center;color:var(--olive);font-family:'Archivo Black';font-size:20px}
+.brand small{display:block;color:var(--lime);font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.brand h1{font-size:26px;line-height:1.05}
+.updated{margin-left:auto;text-align:right;font-size:12px;color:#C9CDB8}
+.updated b{display:block;color:var(--cream);font-size:13px}
+.nav{display:flex;gap:4px;margin-top:22px}
+.nav button{background:transparent;border:0;color:#C9CDB8;font:700 13px 'Archivo';padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer}
+.nav button.on{background:var(--cream);color:var(--olive)}
+@media(max-width:640px){.brand h1{font-size:20px}.updated{display:none}}
+</style>
+<header class="hdr"><div class="wrap">
+  <div class="brand">
+    <div class="logo">NB</div>
+    <div><small>New Brew · 2027 Field Growth Incentive</small><h1>Field Tally</h1></div>
+    <div class="updated">Data as of<b id="asof">—</b></div>
+  </div>
+  <nav class="nav">
+    <button class="on" data-view="score">Scoreboard</button>
+    <button data-view="clock">90-Day Clock</button>
+    <button data-view="rules">How to earn</button>
+  </nav>
+</div></header>
+<style>
+.view{display:none;padding:26px 0 60px}.view.on{display:block}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:22px}
+.chips{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
+.chips button{border:0;background:transparent;font:700 13px 'Archivo';padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--mute)}
+.chips button.on{background:var(--green);color:#fff}
+.chips button[data-p="week"].on{background:var(--green)}
+.chips button[data-p="mtd"].on,.chips button[data-p="qtd"].on{background:var(--gold-d)}
+.custom{display:none;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.custom.on{display:flex}
+.custom input{font:600 13px 'Archivo';padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.range{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:26px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--green)}
+.tile.gold::before{background:var(--gold)}
+.tile.lime::before{background:var(--lime)}
+.tile small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.tile b{display:block;font-family:'Archivo Black';font-size:30px;line-height:1.15;margin-top:6px}
+.tile i{font-style:normal;font-size:12px;color:var(--mute);display:block;margin-top:2px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}.tile b{font-size:24px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.card h2{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);display:flex;align-items:center;gap:10px}
+.card h2 span{font:600 12px 'Archivo';letter-spacing:0;text-transform:none;color:var(--mute);margin-left:auto}
+.lb{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.lb th{text-align:right;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:8px 10px;border-bottom:2px solid var(--line)}
+.lb th:first-child,.lb td:first-child{text-align:left}
+.lb td{padding:11px 10px;text-align:right;border-bottom:1px solid #F0EADA;font-variant-numeric:tabular-nums}
+.lb tr:last-child td{border-bottom:0}
+.lb tbody tr:nth-child(odd) td{background:var(--band)}
+.rep{display:flex;align-items:center;gap:10px;font-weight:700}
+.medal{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-family:'Archivo Black';background:#EEE9D8;color:var(--mute);flex:none}
+.medal.m1{background:var(--gold);color:#fff}.medal.m2{background:#B9BDB0;color:#fff}.medal.m3{background:#C08A5A;color:#fff}
+.bar2{height:6px;background:#EEE9D8;border-radius:3px;overflow:hidden;margin-top:6px}
+.bar2 i{display:block;height:100%;background:var(--green)}
+.hot{color:var(--green-d);font-weight:700}
+.big{font-weight:900}
+.card{overflow-x:auto}.lb{min-width:560px}
+@media(max-width:640px){.lb .hide{display:none}.chips button{padding:8px 10px;font-size:12px;white-space:nowrap}.chips{overflow-x:auto;max-width:100%}.brand small{font-size:10px}}
+</style>
+<section class="view on wrap" id="view-score">
+  <div class="bar">
+    <div class="chips">
+      <button class="on" data-p="week">This week</button>
+      <button data-p="mtd">Month to date</button>
+      <button data-p="qtd">Quarter to date</button>
+      <button data-p="custom">Custom</button>
+    </div>
+    <div class="custom" id="custom">
+      <input type="date" id="d1"> <span>to</span> <input type="date" id="d2">
+    </div>
+    <div class="range" id="rangeLbl"></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><small>Visits</small><b id="t-visits">–</b><i id="t-visits-s"></i></div>
+    <div class="tile"><small>Orders</small><b id="t-orders">–</b><i id="t-orders-s"></i></div>
+    <div class="tile lime"><small>Paid cases</small><b id="t-paid">–</b><i>cases sold</i></div>
+    <div class="tile lime"><small>Free cases</small><b id="t-free">–</b><i>activation freebies</i></div>
+    <div class="tile gold"><small>New accounts</small><b id="t-new">–</b><i>verified, never bought before</i></div>
+    <div class="tile gold"><small>Revenue</small><b id="t-rev">–</b><i>at $42 / case</i></div>
+  </div>
+  <div class="card">
+    <h2>Leaderboard <span>ranked by orders · tap a header to re-sort</span></h2>
+    <table class="lb" id="lb">
+      <thead><tr>
+        <th data-k="rep">Rep</th><th data-k="visits">Visits</th><th data-k="o1">1st</th><th data-k="o2">2nd</th><th data-k="o3">3rd</th>
+        <th data-k="orders">Orders</th><th data-k="paid" class="hide">Paid</th><th data-k="free" class="hide">Free</th><th data-k="newacct">New</th><th data-k="rev" class="hide">Revenue</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+<style>
+.clockbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.clockbar label{font-size:13px;font-weight:600;color:var(--mute);display:flex;gap:6px;align-items:center}
+.clockbar select{font:600 13px 'Archivo';padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.grp{margin-bottom:22px}
+.grp h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.grp h3 span{font:600 12px 'Archivo';letter-spacing:0;text-transform:none;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.acct{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.acct .nm{font-weight:700;font-size:14px;line-height:1.2;grid-column:1}
+.acct .meta{font-size:12px;color:var(--mute);grid-column:1}
+.acct .days{grid-row:1/3;grid-column:2;text-align:center;min-width:64px;border-radius:10px;padding:6px 8px;background:var(--gtint);color:var(--green-d)}
+.acct .days b{display:block;font-family:'Archivo Black';font-size:22px;line-height:1}
+.acct .days small{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.acct.warn .days{background:var(--ytint);color:var(--gold-d)}
+.acct.urgent .days{background:#F9E3DE;color:#A33A2A}
+.acct.done .days{background:#EEE9D8;color:var(--mute)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gtint);color:var(--green-d);margin-right:6px}
+.pill.y{background:var(--ytint);color:var(--gold-d)}
+.pill.g{background:#EEE9D8;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:30px;text-align:center}
+</style>
+<section class="view wrap" id="view-clock">
+  <div class="clockbar">
+    <label>Rep <select id="clockRep"><option value="">All reps</option></select></label>
+    <label><input type="checkbox" id="showDone"> Show completed accounts</label>
+    <div class="range" id="clockCount"></div>
+  </div>
+  <div id="clockBody"></div>
+</section>
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.rule{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.rule .amt{font-family:'Archivo Black';font-size:28px;color:var(--green-d)}
+.rule .amt em{font-style:normal;font-size:14px;color:var(--gold-d);margin-left:8px}
+.rule h3{font-size:15px;margin:6px 0 8px}
+.rule p{margin:0;font-size:13px;color:var(--mute);line-height:1.5}
+.note{margin-top:16px;font-size:12px;color:var(--mute)}
+</style>
+<section class="view wrap" id="view-rules">
+  <div class="rules">
+    <div class="rule"><div class="amt">$15 <em>+1 pt</em></div><h3>Activation (1st order)</h3><p>4+ cases including each of Berry, Guava, Mango and Yuzu. 3 paid + 1 free counts.</p></div>
+    <div class="rule"><div class="amt">$35 <em>+2 pts</em></div><h3>2nd order</h3><p>4+ paid cases within 90 days of the first order.</p></div>
+    <div class="rule"><div class="amt">$30 <em>+2 pts</em></div><h3>3rd order</h3><p>Within 90 days of the first order. Plus 5 sticks.</p></div>
+    <div class="rule"><div class="amt">$25</div><h3>Kava-only account</h3><p>First order of a kava-only placement.</p></div>
+    <div class="rule"><div class="amt">$100 <em>/ day</em></div><h3>Ride-with</h3><p>Distributor ride-along day, logged through the check-in form.</p></div>
+    <div class="rule"><div class="amt">up to $2,000</div><h3>Quarterly bonus</h3><p>80–100% of goal: $500 + $25/pt. 100–150%: $1,000 + $20/pt. Dec–Mar goals scaled ×4/3.</p></div>
+  </div>
+  <p class="note">Payouts are verified against distributor depletions before they’re paid. The numbers on this page come straight from your Karma check-ins and are refreshed automatically.</p>
+</section>
+<script>
+const LIVE = { data: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTGRWYbkgQ_4GozzjBWUJXv2l1b4RBgCOfg8cvlcHcO4_b3A7wNnIoeQ8CJNqAoU4XbItSWmnuLhWgn/pub?single=true&output=csv&gid=120", clock: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTGRWYbkgQ_4GozzjBWUJXv2l1b4RBgCOfg8cvlcHcO4_b3A7wNnIoeQ8CJNqAoU4XbItSWmnuLhWgn/pub?single=true&output=csv&gid=121" };
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const ymd = d => d.toISOString().slice(0,10);
+const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+const parseCSV = t => { const out=[]; let row=[],cur='',q=false; for(let i=0;i<t.length;i++){const c=t[i]; if(q){ if(c=='"'){ if(t[i+1]=='"'){cur+='"';i++;} else q=false;} else cur+=c; } else if(c=='"') q=true; else if(c==','){row.push(cur);cur='';} else if(c=='\n'||c=='\r'){ if(c=='\r'&&t[i+1]=='\n') i++; row.push(cur); out.push(row); row=[];cur='';} else cur+=c;} if(cur||row.length){row.push(cur);out.push(row);} return out; };
+const num = x => { const v=parseFloat(x); return isNaN(v)?0:v; };
+let DATA = window.NB_DATA || [], CLOCK = window.NB_CLOCK || [], ASOF = window.NB_SNAPSHOT;
+async function loadLive(){
+  try{
+    if(LIVE.data){ const r=parseCSV(await (await fetch(LIVE.data,{cache:'no-store'})).text()); DATA=r.slice(1).filter(x=>x[0]).map(x=>[x[0],x[1],x[2],...x.slice(3,11).map(num),x[11]||'']); ASOF=new Date().toISOString(); }
+    if(LIVE.clock){ const r=parseCSV(await (await fetch(LIVE.clock,{cache:'no-store'})).text()); CLOCK=r.slice(1).filter(x=>x[0]).map(x=>[x[0],x[1],x[2],num(x[3]),x[4],x[5]===''?null:num(x[5]),x[6],num(x[7])]); }
+  }catch(e){ console.warn('live load failed, using snapshot',e); }
+  renderAll();
+}
+let period='week';
+function range(){
+  const t=today(); let a,b=t;
+  if(period==='week'){ a=new Date(t); const dow=(t.getDay()+6)%7; a.setDate(t.getDate()-dow); b=new Date(a); b.setDate(a.getDate()+6); }
+  else if(period==='mtd'){ a=new Date(t.getFullYear(),t.getMonth(),1); }
+  else if(period==='qtd'){ a=new Date(t.getFullYear(),Math.floor(t.getMonth()/3)*3,1); }
+  else { a=$('#d1').value?new Date($('#d1').value+'T00:00'):new Date(t.getFullYear(),t.getMonth(),1); b=$('#d2').value?new Date($('#d2').value+'T00:00'):t; }
+  return [ymd(a),ymd(b)];
+}
+const lbl = s => new Date(s+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+let sortKey='orders', sortDir=-1;
+function renderScore(){
+  const [a,b]=range();
+  $('#rangeLbl').textContent = lbl(a)+' – '+lbl(b)+(period==='custom'?'':'  ·  '+{week:'Mon–Sun',mtd:'month to date',qtd:'quarter to date'}[period]);
+  const rows=DATA.filter(r=>r[0]>=a && r[0]<=b);
+  const T={visits:0,o1:0,o2:0,o3:0,paid:0,free:0,newacct:0,rev:0};
+  const reps={};
+  for(const r of rows){
+    const k=r[1]; const o=reps[k]||(reps[k]={rep:k,visits:0,o1:0,o2:0,o3:0,paid:0,free:0,newacct:0,rev:0});
+    o.visits+=r[3];o.o1+=r[4];o.o2+=r[5];o.o3+=r[6];o.paid+=r[7];o.free+=r[8];o.newacct+=r[9];o.rev+=r[10];
+    T.visits+=r[3];T.o1+=r[4];T.o2+=r[5];T.o3+=r[6];T.paid+=r[7];T.free+=r[8];T.newacct+=r[9];T.rev+=r[10];
+  }
+  const orders=T.o1+T.o2+T.o3;
+  $('#t-visits').textContent=fmt(T.visits); $('#t-visits-s').textContent=Object.keys(reps).length+' reps active';
+  $('#t-orders').textContent=fmt(orders); $('#t-orders-s').textContent=`${T.o1} first · ${T.o2} second · ${T.o3} third`;
+  $('#t-paid').textContent=fmt(T.paid); $('#t-free').textContent=fmt(T.free);
+  $('#t-new').textContent=fmt(T.newacct); $('#t-rev').textContent=money(T.rev);
+  const list=Object.values(reps).map(o=>({...o,orders:o.o1+o.o2+o.o3}));
+  list.sort((x,y)=> sortKey==='rep' ? x.rep.localeCompare(y.rep)*(-sortDir) : (y[sortKey]-x[sortKey])*(-sortDir) || y.orders-x.orders || y.visits-x.visits);
+  const max=Math.max(1,...list.map(o=>o.orders));
+  const tb=$('#lb tbody'); tb.innerHTML='';
+  list.forEach((o,i)=>{
+    const tr=document.createElement('tr');
+    const rank=i+1, medal = sortKey==='orders'&&sortDir===-1&&o.orders>0 ? `<span class="medal m${rank}">${rank}</span>` : `<span class="medal">${rank}</span>`;
+    tr.innerHTML=`<td><div class="rep">${medal}<div><div>${esc(o.rep)}</div><div class="bar2" style="width:120px"><i style="width:${Math.round(o.orders/max*100)}%"></i></div></div></div></td>
+      <td>${o.visits}</td><td>${o.o1}</td><td>${o.o2}</td><td>${o.o3}</td><td class="big">${o.orders}</td>
+      <td class="hide">${o.paid}</td><td class="hide">${o.free}</td><td class="${o.newacct?'hot':''}">${o.newacct}</td><td class="hide">${money(o.rev)}</td>`;
+    tb.appendChild(tr);
+  });
+  if(!list.length){ tb.innerHTML='<tr><td colspan="10" class="empty">No check-ins in this range yet.</td></tr>'; }
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderClock(){
+  const sel=$('#clockRep'); if(sel.options.length===1){ [...new Set(CLOCK.map(c=>c[2]))].sort().forEach(r=>{const o=document.createElement('option');o.value=o.textContent=r;sel.appendChild(o);}); }
+  const rep=sel.value, showDone=$('#showDone').checked;
+  let rows=CLOCK.filter(c=>(!rep||c[2]===rep)&&(showDone||c[6]!=='Done'));
+  rows.sort((x,y)=> (x[5]??999)-(y[5]??999) || x[2].localeCompare(y[2]));
+  const open=rows.filter(c=>c[6]!=='Done').length;
+  $('#clockCount').textContent=`${open} account${open===1?'':'s'} on the clock`;
+  const groups={}; rows.forEach(c=>(groups[c[2]]||(groups[c[2]]=[])).push(c));
+  const body=$('#clockBody'); body.innerHTML='';
+  Object.keys(groups).sort().forEach(r=>{
+    const g=document.createElement('div'); g.className='grp';
+    const n=groups[r].filter(c=>c[6]!=='Done').length;
+    g.innerHTML=`<h3>${esc(r)} <span>${n} open</span></h3><div class="cards"></div>`;
+    const cards=g.querySelector('.cards');
+    groups[r].forEach(c=>{
+      const d=c[5], done=c[6]==='Done';
+      const cls=done?'done':d<=14?'urgent':d<=30?'warn':'';
+      const pill=done?'<span class="pill g">Complete</span>':`<span class="pill ${c[3]>=2?'y':''}">Needs ${esc(c[6])}</span>`;
+      const el=document.createElement('div'); el.className='acct '+cls;
+      el.innerHTML=`<div class="nm">${esc(c[0])}</div><div class="meta">${pill}1st order ${lbl(c[1])} · ${c[7]} paid cases</div>
+        <div class="days">${done?'<b>✓</b><small>3 of 3</small>':`<b>${d}</b><small>days left</small>`}</div>`;
+      cards.appendChild(el);
+    });
+    body.appendChild(g);
+  });
+  if(!rows.length) body.innerHTML='<div class="empty">Nothing on the clock for this filter.</div>';
+}
+function renderAll(){
+  $('#asof').textContent = ASOF ? new Date(ASOF).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '—';
+  renderScore(); renderClock();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+b.dataset.view));
+});
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
+  period=b.dataset.p; document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#custom').classList.toggle('on',period==='custom');
+  if(period==='custom'&&!$('#d1').value){ const t=today(); $('#d1').value=ymd(new Date(t.getFullYear(),t.getMonth(),1)); $('#d2').value=ymd(t); }
+  renderScore();
+});
+$('#d1').onchange=$('#d2').onchange=renderScore;
+document.querySelectorAll('#lb th').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else {sortKey=k;sortDir=-1;} renderScore(); });
+$('#clockRep').onchange=$('#showDone').onchange=renderClock;
+renderAll(); loadLive();
+</script>
+</body>
+</html>
