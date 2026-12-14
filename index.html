@@ -26,6 +26,9 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
 .brand h1{font-size:26px;line-height:1.05}
 .updated{margin-left:auto;text-align:right;font-size:12px;color:#C9CDB8}
 .updated b{display:block;color:var(--cream);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;background:rgba(202,219,43,.15);color:var(--lime);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:4px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--lime);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 .nav{display:flex;gap:4px;margin-top:22px}
 .nav button{background:transparent;border:0;color:#C9CDB8;font:700 13px 'Archivo';padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer}
 .nav button.on{background:var(--cream);color:var(--olive)}
@@ -35,7 +38,7 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
   <div class="brand">
     <div class="logo">NB</div>
     <div><small>New Brew · 2027 Field Growth Incentive</small><h1>Field Tally</h1></div>
-    <div class="updated">Data as of<b id="asof">—</b></div>
+    <div class="updated"><span class="live"><i></i>Live</span><b id="asof">—</b><span id="lastci"></span></div>
   </div>
   <nav class="nav">
     <button class="on" data-view="score">Scoreboard</button>
@@ -253,7 +256,8 @@ function renderClock(){
   if(!rows.length) body.innerHTML='<div class="empty">Nothing on the clock for this filter.</div>';
 }
 function renderAll(){
-  $('#asof').textContent = ASOF ? new Date(ASOF).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '—';
+  $('#asof').textContent = ASOF ? 'Updated ' + new Date(ASOF).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '—';
+  const last = DATA.reduce((m,r)=>r[0]>m?r[0]:m,''); $('#lastci').textContent = last ? 'Latest check-in ' + lbl(last) : '';
   renderScore(); renderClock();
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
@@ -270,6 +274,8 @@ $('#d1').onchange=$('#d2').onchange=renderScore;
 document.querySelectorAll('#lb th').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else {sortKey=k;sortDir=-1;} renderScore(); });
 $('#clockRep').onchange=$('#showDone').onchange=renderClock;
 renderAll(); loadLive();
+setInterval(loadLive, 120000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadLive(); });
 </script>
 </body>
 </html>
