@@ -51,7 +51,7 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
 .chips{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
 .chips button{border:0;background:transparent;font:700 13px 'Archivo';padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--mute)}
 .chips button.on{background:var(--green);color:#fff}
-.chips button[data-p="week"].on{background:var(--green)}
+.chips button[data-p="week"].on,.chips button[data-p="lastweek"].on{background:var(--green)}
 .chips button[data-p="mtd"].on,.chips button[data-p="qtd"].on{background:var(--gold-d)}
 .custom{display:none;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
 .custom.on{display:flex}
@@ -92,6 +92,7 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
   <div class="bar">
     <div class="chips">
       <button class="on" data-p="week">This week</button>
+      <button data-p="lastweek">Last week</button>
       <button data-p="mtd">Month to date</button>
       <button data-p="qtd">Quarter to date</button>
       <button data-p="custom">Custom</button>
@@ -172,6 +173,7 @@ let period='week';
 function range(){
   const t=today(); let a,b=t;
   if(period==='week'){ a=new Date(t); const dow=(t.getDay()+6)%7; a.setDate(t.getDate()-dow); b=new Date(a); b.setDate(a.getDate()+6); }
+  else if(period==='lastweek'){ a=new Date(t); const dow=(t.getDay()+6)%7; a.setDate(t.getDate()-dow-7); b=new Date(a); b.setDate(a.getDate()+6); }
   else if(period==='mtd'){ a=new Date(t.getFullYear(),t.getMonth(),1); }
   else if(period==='qtd'){ a=new Date(t.getFullYear(),Math.floor(t.getMonth()/3)*3,1); }
   else { a=$('#d1').value?new Date($('#d1').value+'T00:00'):new Date(t.getFullYear(),t.getMonth(),1); b=$('#d2').value?new Date($('#d2').value+'T00:00'):t; }
@@ -181,7 +183,7 @@ const lbl = s => new Date(s+'T00:00').toLocaleDateString('en-US',{month:'short',
 let sortKey='orders', sortDir=-1;
 function renderScore(){
   const [a,b]=range();
-  $('#rangeLbl').textContent = lbl(a)+' – '+lbl(b)+(period==='custom'?'':'  ·  '+{week:'Mon–Sun',mtd:'month to date',qtd:'quarter to date'}[period]);
+  $('#rangeLbl').textContent = lbl(a)+' – '+lbl(b)+(period==='custom'?'':'  ·  '+{week:'Mon–Sun',lastweek:'last week · Mon–Sun',mtd:'month to date',qtd:'quarter to date'}[period]);
   const rows=DATA.filter(r=>r[0]>=a && r[0]<=b);
   const T={visits:0,o1:0,o2:0,o3:0,paid:0,free:0,newacct:0,rev:0};
   const reps={};
