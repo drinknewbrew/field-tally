@@ -83,6 +83,8 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
 .bar2{height:6px;background:#EEE9D8;border-radius:3px;overflow:hidden;margin-top:6px}
 .bar2 i{display:block;height:100%;background:var(--green)}
 .hot{color:var(--green-d);font-weight:700}
+.lead{display:inline-block;background:var(--gold);color:#fff;font-weight:900;padding:2px 9px;border-radius:999px}
+.lb td.leadcell{background:var(--ytint)!important}
 .big{font-weight:900}
 .card{overflow-x:auto}.lb{min-width:560px}
 @media(max-width:640px){.lb .hide{display:none}.chips button{padding:8px 10px;font-size:12px;white-space:nowrap}.chips{overflow-x:auto;max-width:100%}.brand small{font-size:10px}}
@@ -105,7 +107,7 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
     <div class="tile"><small>Orders</small><b id="t-orders">–</b><i id="t-orders-s"></i></div>
     <div class="tile lime"><small>Paid cases</small><b id="t-paid">–</b><i>cases sold</i></div>
     <div class="tile lime"><small>Free cases</small><b id="t-free">–</b><i>activation freebies</i></div>
-    <div class="tile gold"><small>New accounts</small><b id="t-new">–</b><i>verified, never bought before</i></div>
+    <div class="tile gold"><small>New accounts added</small><b id="t-new">–</b><i>verified, never bought before</i></div>
     <div class="tile gold"><small>Revenue</small><b id="t-rev">–</b><i>at $42 / case</i></div>
   </div>
   <div class="card">
@@ -113,7 +115,7 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
     <table class="lb" id="lb">
       <thead><tr>
         <th data-k="rep">Rep</th><th data-k="visits">Visits</th><th data-k="o1">1st</th><th data-k="o2">2nd</th><th data-k="o3">3rd</th>
-        <th data-k="orders">Orders</th><th data-k="paid" class="hide">Paid</th><th data-k="free" class="hide">Free</th><th data-k="newacct">New</th><th data-k="rev" class="hide">Revenue</th>
+        <th data-k="orders">Orders</th><th data-k="paid" class="hide">Paid</th><th data-k="free" class="hide">Free</th><th data-k="newacct" title="Verified new accounts added (never bought before)">New accts</th><th data-k="rev" class="hide">Revenue</th>
       </tr></thead>
       <tbody></tbody>
     </table>
@@ -216,13 +218,14 @@ function renderScore(){
   const list=Object.values(reps).map(o=>({...o,orders:o.o1+o.o2+o.o3}));
   list.sort((x,y)=> sortKey==='rep' ? x.rep.localeCompare(y.rep)*(-sortDir) : (y[sortKey]-x[sortKey])*(-sortDir) || y.orders-x.orders || y.visits-x.visits);
   const max=Math.max(1,...list.map(o=>o.orders));
+  const maxNew=Math.max(0,...list.map(o=>o.newacct));
   const tb=$('#lb tbody'); tb.innerHTML='';
   list.forEach((o,i)=>{
     const tr=document.createElement('tr');
     const rank=i+1, medal = sortKey==='orders'&&sortDir===-1&&o.orders>0 ? `<span class="medal m${rank}">${rank}</span>` : `<span class="medal">${rank}</span>`;
     tr.innerHTML=`<td><div class="rep">${medal}<div><div>${esc(o.rep)}</div><div class="bar2" style="width:120px"><i style="width:${Math.round(o.orders/max*100)}%"></i></div></div></div></td>
       <td>${o.visits}</td><td>${o.o1}</td><td>${o.o2}</td><td>${o.o3}</td><td class="big">${o.orders}</td>
-      <td class="hide">${o.paid}</td><td class="hide">${o.free}</td><td class="${o.newacct?'hot':''}">${o.newacct}</td><td class="hide">${money(o.rev)}</td>`;
+      <td class="hide">${o.paid}</td><td class="hide">${o.free}</td><td class="${o.newacct&&o.newacct===maxNew?'leadcell':''}">${o.newacct&&o.newacct===maxNew?`<span class="lead">${o.newacct}</span>`:`<span class="${o.newacct?'hot':''}">${o.newacct}</span>`}</td><td class="hide">${money(o.rev)}</td>`;
     tb.appendChild(tr);
   });
   if(!list.length){ tb.innerHTML='<tr><td colspan="10" class="empty">No check-ins in this range yet.</td></tr>'; }
