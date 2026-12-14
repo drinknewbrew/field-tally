@@ -43,7 +43,6 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
   <nav class="nav">
     <button class="on" data-view="score">Scoreboard</button>
     <button data-view="clock">90-Day Clock</button>
-    <button data-view="rules">How to earn</button>
   </nav>
 </div></header>
 <style>
@@ -150,26 +149,6 @@ h1,h2,h3{margin:0;font-family:'Archivo Black','Archivo',sans-serif;letter-spacin
     <div class="range" id="clockCount"></div>
   </div>
   <div id="clockBody"></div>
-</section>
-<style>
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.rule{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
-.rule .amt{font-family:'Archivo Black';font-size:28px;color:var(--green-d)}
-.rule .amt em{font-style:normal;font-size:14px;color:var(--gold-d);margin-left:8px}
-.rule h3{font-size:15px;margin:6px 0 8px}
-.rule p{margin:0;font-size:13px;color:var(--mute);line-height:1.5}
-.note{margin-top:16px;font-size:12px;color:var(--mute)}
-</style>
-<section class="view wrap" id="view-rules">
-  <div class="rules">
-    <div class="rule"><div class="amt">$15 <em>+1 pt</em></div><h3>Activation (1st order)</h3><p>4+ cases including each of Berry, Guava, Mango and Yuzu. 3 paid + 1 free counts.</p></div>
-    <div class="rule"><div class="amt">$35 <em>+2 pts</em></div><h3>2nd order</h3><p>4+ paid cases within 90 days of the first order.</p></div>
-    <div class="rule"><div class="amt">$30 <em>+2 pts</em></div><h3>3rd order</h3><p>Within 90 days of the first order. Plus 5 sticks.</p></div>
-    <div class="rule"><div class="amt">$25</div><h3>Kava-only account</h3><p>First order of a kava-only placement.</p></div>
-    <div class="rule"><div class="amt">$100 <em>/ day</em></div><h3>Ride-with</h3><p>Distributor ride-along day, logged through the check-in form.</p></div>
-    <div class="rule"><div class="amt">up to $2,000</div><h3>Quarterly bonus</h3><p>80–100% of goal: $500 + $25/pt. 100–150%: $1,000 + $20/pt. Dec–Mar goals scaled ×4/3.</p></div>
-  </div>
-  <p class="note">Payouts are verified against distributor depletions before they’re paid. The numbers on this page come straight from your Karma check-ins and are refreshed automatically.</p>
 </section>
 <script>
 const LIVE = { data: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTGRWYbkgQ_4GozzjBWUJXv2l1b4RBgCOfg8cvlcHcO4_b3A7wNnIoeQ8CJNqAoU4XbItSWmnuLhWgn/pub?single=true&output=csv&gid=120", clock: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTGRWYbkgQ_4GozzjBWUJXv2l1b4RBgCOfg8cvlcHcO4_b3A7wNnIoeQ8CJNqAoU4XbItSWmnuLhWgn/pub?single=true&output=csv&gid=121" };
