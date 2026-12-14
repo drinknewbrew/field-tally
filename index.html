@@ -160,6 +160,7 @@ const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
 const parseCSV = t => { const out=[]; let row=[],cur='',q=false; for(let i=0;i<t.length;i++){const c=t[i]; if(q){ if(c=='"'){ if(t[i+1]=='"'){cur+='"';i++;} else q=false;} else cur+=c; } else if(c=='"') q=true; else if(c==','){row.push(cur);cur='';} else if(c=='\n'||c=='\r'){ if(c=='\r'&&t[i+1]=='\n') i++; row.push(cur); out.push(row); row=[];cur='';} else cur+=c;} if(cur||row.length){row.push(cur);out.push(row);} return out; };
 const num = x => { const v=parseFloat(x); return isNaN(v)?0:v; };
 let DATA = window.NB_DATA || [], CLOCK = window.NB_CLOCK || [], ASOF = window.NB_SNAPSHOT;
+const ROSTER = ['Derek Pflug','Greg Nunez','Jason Fulwider','Jason Miller','Javier Corvera','Louie Gutierrez-Florez','Matthew Puco','Ryan Lundahl'];
 async function loadLive(){
   try{
     if(LIVE.data){ const r=parseCSV(await (await fetch(LIVE.data,{cache:'no-store'})).text()); DATA=r.slice(1).filter(x=>x[0]).map(x=>[x[0],x[1],x[2],...x.slice(3,11).map(num),x[11]||'']); ASOF=new Date().toISOString(); }
@@ -184,13 +185,14 @@ function renderScore(){
   const rows=DATA.filter(r=>r[0]>=a && r[0]<=b);
   const T={visits:0,o1:0,o2:0,o3:0,paid:0,free:0,newacct:0,rev:0};
   const reps={};
+  [...new Set([...ROSTER, ...DATA.map(r=>r[1])])].forEach(k=>{ if(k) reps[k]={rep:k,visits:0,o1:0,o2:0,o3:0,paid:0,free:0,newacct:0,rev:0}; });
   for(const r of rows){
     const k=r[1]; const o=reps[k]||(reps[k]={rep:k,visits:0,o1:0,o2:0,o3:0,paid:0,free:0,newacct:0,rev:0});
     o.visits+=r[3];o.o1+=r[4];o.o2+=r[5];o.o3+=r[6];o.paid+=r[7];o.free+=r[8];o.newacct+=r[9];o.rev+=r[10];
     T.visits+=r[3];T.o1+=r[4];T.o2+=r[5];T.o3+=r[6];T.paid+=r[7];T.free+=r[8];T.newacct+=r[9];T.rev+=r[10];
   }
   const orders=T.o1+T.o2+T.o3;
-  $('#t-visits').textContent=fmt(T.visits); $('#t-visits-s').textContent=Object.keys(reps).length+' reps active';
+  $('#t-visits').textContent=fmt(T.visits); $('#t-visits-s').textContent=Object.values(reps).filter(o=>o.visits>0).length+' of '+Object.keys(reps).length+' reps active';
   $('#t-orders').textContent=fmt(orders); $('#t-orders-s').textContent=`${T.o1} first · ${T.o2} second · ${T.o3} third`;
   $('#t-paid').textContent=fmt(T.paid); $('#t-free').textContent=fmt(T.free);
   $('#t-new').textContent=fmt(T.newacct); $('#t-rev').textContent=money(T.rev);
@@ -207,7 +209,7 @@ function renderScore(){
       <td class="hide">${o.paid}</td><td class="hide">${o.free}</td><td class="${o.newacct&&o.newacct===maxNew?'leadcell':''}">${o.newacct&&o.newacct===maxNew?`<span class="lead">${o.newacct}</span>`:`<span class="${o.newacct?'hot':''}">${o.newacct}</span>`}</td><td class="hide">${money(o.rev)}</td>`;
     tb.appendChild(tr);
   });
-  if(!list.length){ tb.innerHTML='<tr><td colspan="10" class="empty">No check-ins in this range yet.</td></tr>'; }
+
 }
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderClock(){
